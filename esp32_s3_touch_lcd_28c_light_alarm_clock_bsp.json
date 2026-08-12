@@ -1,0 +1,195 @@
+{
+    "BSP_NAME": "ESP32_S3_TOUCH_LCD_2.8C_LIGHT_ALARM_CLOCK_BSP",
+    "BSP_URL": "https://github.com/ThomasPDye/ESP32_S3_TOUCH_LCD_2.8C_LIGHT_ALARM_CLOCK_BSP",
+    "BSP_HW_LINK": "https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C_schematic_diagram.pdf",
+    "BSP_DESC_LONG": "Light Based ESP32-S3 alarm clock",
+    "BSP_PHOTO_KEEP": "",
+    "BSP_MCU": "esp32s3",
+    "BSP_FEATURES": [
+        {
+            "name": "I2C",
+            "enabled": [
+                "true",
+                "true"
+            ],
+            "pins": {
+                "BSP_I2C_SCL": "GPIO_NUM_7",
+                "BSP_I2C_SDA": "GPIO_NUM_15"
+            },
+            "BSP_I2C_PULLUP_EN": "true"
+        },
+        {
+            "name": "IO_EXPANDER",
+            "enabled": [
+                "true",
+                "true"
+            ],
+            "interface": "I2C",
+            "BSP_IO_EXPANDER_ADDRESS": "0x20",
+            "driver": "espressif/esp_io_expander_tca9554",
+            "BSP_IO_EXPANDER_MAP_GPIO": "true",
+            "DRIVER": "tca9554",
+            "DRIVER_NAMESPACE": "espressif"
+        },
+        {
+            "name": "DISPLAY",
+            "enabled": [
+                "true",
+                "true"
+            ],
+            "interface": "SPI",
+            "driver": "espressif/esp_lcd_st7701",
+            "BSP_LCD_H_RES": "480",
+            "BSP_LCD_V_RES": "480",
+            "BSP_LCD_PIXEL_CLOCK_MHZ": "18",
+            "BSP_LCD_BITS_PER_PIXEL": "16",
+            "BSP_LCD_BIGENDIAN": "true",
+            "BSP_LCD_COLOR_FORMAT": "ESP_LCD_COLOR_FORMAT_RGB565",
+            "BSP_LCD_COLOR_SPACE": "LCD_RGB_ELEMENT_ORDER_RGB",
+            "BSP_LCD_SPI_NUM": "SPI2_HOST",
+            "pins": {
+                "BSP_LCD_PCLK": "GPIO_NUM_2",
+                "BSP_LCD_DATA0": "GPIO_NUM_1",
+                "BSP_LCD_DC": "GPIO_NUM_40",
+                "BSP_LCD_CS": "GPIO_NUM_NC",
+                "BSP_LCD_RST": "49",
+                "BSP_LCD_BACKLIGHT": "GPIO_NUM_6"
+            },
+            "BSP_LCD_INIT_CMDS": "",
+            "BSP_FEATURE_LCD_TYPE": "",
+            "DRIVER": "st7701",
+            "DRIVER_NAMESPACE": "espressif"
+        },
+        {
+            "name": "SCREEN_TOUCH",
+            "enabled": [
+                "true",
+                "true"
+            ],
+            "interface": "I2C",
+            "driver": "espressif/esp_lcd_touch_gt911",
+            "pins": {
+                "BSP_LCD_TOUCH_INT": "GPIO_NUM_16"
+            },
+            "BSP_FEATURE_TOUCH_TYPE": "",
+            "DRIVER": "gt911",
+            "DRIVER_NAMESPACE": "espressif",
+            "CFG": "ESP_LCD_TOUCH_IO_I2C_GT911_CONFIG()"
+        },
+        {
+            "name": "USB",
+            "enabled": [
+                "true",
+                "true"
+            ],
+            "BSP_FEATURE_USB_TYPE": ""
+        }
+    ],
+    "I2C_CNT": 2,
+    "I2S_CNT": 2,
+    "BSP_VALID_NAME": "esp32_s3_touch_lcd_28c_light_alarm_clock_bsp",
+    "BSP_BOARDNAME": "BSP_BOARD_ESP32_S3_TOUCH_LCD_28C_LIGHT_ALARM_CLOCK_BSP",
+    "BSP_CAPS": [
+        {
+            "name": "BSP_CAPS_DISPLAY",
+            "enabled": "1"
+        },
+        {
+            "name": "BSP_CAPS_TOUCH",
+            "enabled": "1"
+        },
+        {
+            "name": "BSP_CAPS_BUTTONS",
+            "enabled": "0"
+        },
+        {
+            "name": "BSP_CAPS_KNOB",
+            "enabled": "0"
+        },
+        {
+            "name": "BSP_CAPS_AUDIO",
+            "enabled": "0"
+        },
+        {
+            "name": "BSP_CAPS_AUDIO_SPEAKER",
+            "enabled": "0"
+        },
+        {
+            "name": "BSP_CAPS_AUDIO_MIC",
+            "enabled": "0"
+        },
+        {
+            "name": "BSP_CAPS_SDCARD",
+            "enabled": "0"
+        },
+        {
+            "name": "BSP_CAPS_LED",
+            "enabled": "0"
+        },
+        {
+            "name": "BSP_CAPS_CAMERA",
+            "enabled": "0"
+        },
+        {
+            "name": "BSP_CAPS_BAT",
+            "enabled": "0"
+        },
+        {
+            "name": "BSP_CAPS_IMU",
+            "enabled": "0"
+        },
+        {
+            "name": "BSP_CAPS_HUMITURE",
+            "enabled": "0"
+        }
+    ],
+    "BSP_DEPENDENCIES": [
+        {
+            "name": "espressif/esp_io_expander_tca9554",
+            "version": "*",
+            "public": "true",
+            "min_idf": "0"
+        },
+        {
+            "name": "espressif/esp_lvgl_port",
+            "version": "^2",
+            "public": "true",
+            "min_idf": "5.1"
+        },
+        {
+            "name": "espressif/esp_lcd_st7701",
+            "version": "*",
+            "public": "false",
+            "min_idf": "0"
+        },
+        {
+            "name": "espressif/esp_lcd_touch_gt911",
+            "version": "*",
+            "public": "false",
+            "min_idf": "0"
+        },
+        {
+            "name": "usb",
+            "version": "^1",
+            "public": "true",
+            "min_idf": "5.1"
+        }
+    ],
+    "BSP_REQUIRES": [
+        "esp_driver_i2c"
+    ],
+    "BSP_PRIV_REQUIRES": [
+        "esp_lcd",
+        "esp_driver_ledc"
+    ],
+    "MIN_IDF_VER": "5.2",
+    "BSP_FEATURE_EN": [],
+    "YEAR": 2026,
+    "BSP_SRC_FILES": [
+        "src/bsp_display.c",
+        "src/bsp_i2c.c",
+        "src/bsp_io_expander.c",
+        "src/bsp_usb.c"
+    ],
+    "NOGLIB": 0
+}

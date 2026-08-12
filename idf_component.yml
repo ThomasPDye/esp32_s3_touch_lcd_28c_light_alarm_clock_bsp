@@ -1,0 +1,34 @@
+
+version: "1.0.0"
+description: Board Support Package (BSP) for ESP32_S3_TOUCH_LCD_2.8C_LIGHT_ALARM_CLOCK_BSP
+url: https://github.com/ThomasPDye/ESP32_S3_TOUCH_LCD_2.8C_LIGHT_ALARM_CLOCK_BSP
+
+targets:
+  - esp32s3
+
+tags:
+  - bsp
+
+dependencies:
+  idf: ">=5.2"
+  
+  espressif/esp_io_expander_tca9554:
+    version: "*"
+    public: true
+  
+  espressif/esp_lvgl_port:
+    version: "^2"
+    public: true
+  
+  espressif/esp_lcd_st7701:
+    version: "*"
+    public: false
+  
+  espressif/esp_lcd_touch_gt911:
+    version: "*"
+    public: false
+  
+  usb:
+    version: "^1"
+    public: true
+  
