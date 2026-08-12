@@ -1,10 +1,11 @@
 {
     "BSP_NAME": "ESP32_S3_TOUCH_LCD_2.8C_LIGHT_ALARM_CLOCK_BSP",
-    "BSP_URL": "https://github.com/ThomasPDye/ESP32_S3_TOUCH_LCD_2.8C_LIGHT_ALARM_CLOCK_BSP",
+    "BSP_URL": "https://github.com/ThomasPDye/esp32_s3_touch_lcd_28c_light_alarm_clock_bsp",
     "BSP_HW_LINK": "https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-2.8C/ESP32-S3-Touch-LCD-2.8C_schematic_diagram.pdf",
     "BSP_DESC_LONG": "Light Based ESP32-S3 alarm clock",
     "BSP_PHOTO_KEEP": "",
     "BSP_MCU": "esp32s3",
+    "BSP_GEN_NOGLIB": "true",
     "BSP_FEATURES": [
         {
             "name": "I2C",
@@ -30,6 +31,30 @@
             "BSP_IO_EXPANDER_MAP_GPIO": "true",
             "DRIVER": "tca9554",
             "DRIVER_NAMESPACE": "espressif"
+        },
+        {
+            "name": "SPIFFS",
+            "enabled": [
+                "true",
+                "true"
+            ]
+        },
+        {
+            "name": "SD",
+            "enabled": [
+                "true",
+                "true"
+            ],
+            "interface": "SPI",
+            "BSP_SDSPI_HOST": "SPI2_HOST",
+            "pins": {
+                "BSP_SD_SPI_CLK": "GPIO_NUM_2",
+                "BSP_SD_SPI_MISO": "GPIO_NUM_42",
+                "BSP_SD_SPI_MOSI": "GPIO_NUM_1",
+                "BSP_SD_SPI_CS": "GPIO_NUM_NC",
+                "BSP_SD_EN": "52"
+            },
+            "BSP_FEATURE_SD_TYPE": "GPIO"
         },
         {
             "name": "DISPLAY",
@@ -77,12 +102,28 @@
             "CFG": "ESP_LCD_TOUCH_IO_I2C_GT911_CONFIG()"
         },
         {
+            "name": "LED",
+            "enabled": [
+                "true",
+                "true"
+            ],
+            "BSP_LEDS_TYPE": "GPIO",
+            "BSP_LEDS_NUM": "1",
+            "BSP_LED_1_NAME": "LED1",
+            "pins": {
+                "BSP_LED_1_IO": "GPIO_NUM_0"
+            }
+        },
+        {
             "name": "USB",
             "enabled": [
                 "true",
                 "true"
             ],
             "BSP_FEATURE_USB_TYPE": ""
+        },
+        {
+            "name": "SHARED_SPI"
         }
     ],
     "I2C_CNT": 2,
@@ -120,11 +161,11 @@
         },
         {
             "name": "BSP_CAPS_SDCARD",
-            "enabled": "0"
+            "enabled": "1"
         },
         {
             "name": "BSP_CAPS_LED",
-            "enabled": "0"
+            "enabled": "1"
         },
         {
             "name": "BSP_CAPS_CAMERA",
@@ -169,6 +210,12 @@
             "min_idf": "0"
         },
         {
+            "name": "led_indicator",
+            "version": "^2",
+            "public": "true",
+            "min_idf": "5.0"
+        },
+        {
             "name": "usb",
             "version": "^1",
             "public": "true",
@@ -176,20 +223,36 @@
         }
     ],
     "BSP_REQUIRES": [
-        "esp_driver_i2c"
+        "esp_driver_i2c",
+        "spiffs",
+        "fatfs",
+        "vfs",
+        "esp_driver_sdspi",
+        "esp_driver_sdmmc"
     ],
     "BSP_PRIV_REQUIRES": [
         "esp_lcd",
         "esp_driver_ledc"
     ],
     "MIN_IDF_VER": "5.2",
-    "BSP_FEATURE_EN": [],
+    "BSP_FEATURE_EN": [
+        {
+            "name": "BSP_FEATURE_SD",
+            "type": "GPIO",
+            "pin": "BSP_SD_EN",
+            "level": null
+        }
+    ],
     "YEAR": 2026,
     "BSP_SRC_FILES": [
         "src/bsp_display.c",
         "src/bsp_i2c.c",
         "src/bsp_io_expander.c",
-        "src/bsp_usb.c"
+        "src/bsp_led.c",
+        "src/bsp_storage.c",
+        "src/bsp_usb.c",
+        "src/bsp_spi.c",
+        "src/bsp_feature_en.c"
     ],
-    "NOGLIB": 0
+    "NOGLIB": 1
 }

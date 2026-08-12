@@ -15,8 +15,11 @@
 #include "driver/gpio.h"
 #include "bsp/config.h"
 #include "driver/i2c_master.h"
+#include "driver/sdmmc_host.h"
+#include "driver/sdspi_host.h"
 #include "esp_vfs_fat.h"
 #include "bsp/display.h"
+#include "led_indicator.h"
 #include "esp_io_expander.h"
 
 
@@ -50,8 +53,8 @@
 #define BSP_CAPS_AUDIO            0
 #define BSP_CAPS_AUDIO_SPEAKER    0
 #define BSP_CAPS_AUDIO_MIC        0
-#define BSP_CAPS_SDCARD           0
-#define BSP_CAPS_LED              0
+#define BSP_CAPS_SDCARD           1
+#define BSP_CAPS_LED              1
 #define BSP_CAPS_CAMERA           0
 #define BSP_CAPS_BAT              0
 #define BSP_CAPS_IMU              0
@@ -88,6 +91,43 @@
  *  @{
  */
 /** @} */ // end of usb
+
+/** @defgroup g06_led Leds
+ *  @brief Leds BSP API
+ *  @{
+ */
+#define BSP_LED_LED1_IO      (GPIO_NUM_0)
+/** @} */ // end of led
+
+/** @defgroup g02_storage SD Card and SPIFFS
+ *  @brief SPIFFS and SD card BSP API
+ *  @{
+ */
+#define BSP_SD_SPI_CLK       (GPIO_NUM_2)
+#define BSP_SD_SPI_MISO      (GPIO_NUM_42)
+#define BSP_SD_SPI_MOSI      (GPIO_NUM_1)
+#define BSP_SD_SPI_CS        (GPIO_NUM_NC)
+#define BSP_SD_EN            (52)
+/** @} */ // end of storage
+
+/** \addtogroup g06_led
+ *  @{
+ */
+/* LED definitions */
+typedef enum {
+    BSP_LED_LED1,
+    BSP_LED_NUM
+} bsp_led_t;
+
+/* Default LED effects */
+typedef enum {
+    BSP_LED_ON,
+    BSP_LED_OFF,
+    BSP_LED_BLINK_FAST,
+    BSP_LED_BLINK_SLOW,
+    BSP_LED_MAX,
+} bsp_led_effect_t;
+/** @} */ // end of leds
 
 #ifdef __cplusplus
 extern "C" {
@@ -135,10 +175,209 @@ i2c_master_bus_handle_t bsp_i2c_get_handle(void);
 
 /** @} */ // end of i2c
 
-/** @defgroup g02_storage SD Card and SPIFFS
- *  @brief SPIFFS and SD card BSP API
+/** @defgroup g01_spi SPI
+ *  @brief SPI BSP API
  *  @{
  */
+
+/**************************************************************************************************
+ *
+ * SPI interface
+ *
+ **************************************************************************************************/
+
+/**
+ * @brief BSP display (LVGL) configuration structure
+ */
+typedef struct {
+    uint32_t max_transfer_sz; /*!< Maximum SPI transfer size */
+} bsp_spi_cfg_t;
+
+/**
+ * @brief Init SPI driver
+ *
+ * @param config SPI configuration
+ *
+ * @return
+ *      - ESP_OK                On success
+ *      - ESP_ERR_INVALID_ARG   Parameter error
+ *      - ESP_FAIL              Driver installation error
+ *
+ */
+esp_err_t bsp_spi_init(const bsp_spi_cfg_t *config);
+
+/**
+ * @brief Deinit SPI driver and free its resources
+ *
+ * @return
+ *      - ESP_OK                On success
+ *      - ESP_ERR_INVALID_ARG   Parameter error
+ *
+ */
+esp_err_t bsp_spi_deinit(void);
+
+/** @} */ // end of spi
+
+/** \addtogroup g02_storage
+ *  @{
+ */
+
+/**************************************************************************************************
+ *
+ * SPIFFS
+ *
+ * After mounting the SPIFFS, it can be accessed with stdio functions ie.:
+ * \code{.c}
+ * FILE* f = fopen(BSP_SPIFFS_MOUNT_POINT"/hello.txt", "w");
+ * fprintf(f, "Hello World!\n");
+ * fclose(f);
+ * \endcode
+ **************************************************************************************************/
+#define BSP_SPIFFS_MOUNT_POINT      CONFIG_BSP_SPIFFS_MOUNT_POINT
+
+/**
+ * @brief Mount SPIFFS to virtual file system
+ *
+ * @return
+ *      - ESP_OK on success
+ *      - ESP_ERR_INVALID_STATE if esp_vfs_spiffs_register was already called
+ *      - ESP_ERR_NO_MEM if memory can not be allocated
+ *      - ESP_FAIL if partition can not be mounted
+ *      - other error codes
+ */
+esp_err_t bsp_spiffs_mount(void);
+
+/**
+ * @brief Unmount SPIFFS from virtual file system
+ *
+ * @return
+ *      - ESP_OK on success
+ *      - ESP_ERR_NOT_FOUND if the partition table does not contain SPIFFS partition with given label
+ *      - ESP_ERR_INVALID_STATE if esp_vfs_spiffs_unregister was already called
+ *      - ESP_ERR_NO_MEM if memory can not be allocated
+ *      - ESP_FAIL if partition can not be mounted
+ *      - other error codes
+ */
+esp_err_t bsp_spiffs_unmount(void);
+
+/**************************************************************************************************
+ *
+ * SD card
+ *
+ * After mounting the SD card, it can be accessed with stdio functions ie.:
+ * \code{.c}
+ * FILE* f = fopen(BSP_SD_MOUNT_POINT"/hello.txt", "w");
+ * fprintf(f, "Hello %s!\n", bsp_sdcard->cid.name);
+ * fclose(f);
+ * \endcode
+ *
+ **************************************************************************************************/
+#define BSP_SD_MOUNT_POINT      CONFIG_BSP_SD_MOUNT_POINT
+#define BSP_SDSPI_HOST          (SPI2_HOST)
+
+/**
+ * @brief BSP SD card configuration structure
+ */
+typedef struct {
+    const esp_vfs_fat_sdmmc_mount_config_t *mount;
+    sdmmc_host_t *host;
+    union {
+        const sdmmc_slot_config_t   *sdmmc;
+        const sdspi_device_config_t *sdspi;
+    } slot;
+} bsp_sdcard_cfg_t;
+
+/**
+ * @brief Mount microSD card to virtual file system
+ *
+ * @return
+ *      - ESP_OK on success
+ *      - ESP_ERR_INVALID_STATE if esp_vfs_fat_sdmmc_mount was already called
+ *      - ESP_ERR_NO_MEM if memory can not be allocated
+ *      - ESP_FAIL if partition can not be mounted
+ *      - other error codes from SDMMC or SPI drivers, SDMMC protocol, or FATFS drivers
+ */
+esp_err_t bsp_sdcard_mount(void);
+
+/**
+ * @brief Unmount microSD card from virtual file system
+ *
+ * @return
+ *      - ESP_OK on success
+ *      - ESP_ERR_NOT_FOUND if the partition table does not contain FATFS partition with given label
+ *      - ESP_ERR_INVALID_STATE if esp_vfs_fat_spiflash_mount was already called
+ *      - ESP_ERR_NO_MEM if memory can not be allocated
+ *      - ESP_FAIL if partition can not be mounted
+ *      - other error codes from wear levelling library, SPI flash driver, or FATFS drivers
+ */
+esp_err_t bsp_sdcard_unmount(void);
+
+/**
+ * @brief Get SD card handle
+ *
+ * @return SD card handle
+ */
+sdmmc_card_t *bsp_sdcard_get_handle(void);
+
+/**
+ * @brief Get SD card MMC host config
+ *
+ * @param slot SD card slot
+ * @param config Structure which will be filled
+ */
+void bsp_sdcard_get_sdmmc_host(const int slot, sdmmc_host_t *config);
+
+/**
+ * @brief Get SD card SPI host config
+ *
+ * @param slot SD card slot
+ * @param config Structure which will be filled
+ */
+void bsp_sdcard_get_sdspi_host(const int slot, sdmmc_host_t *config);
+
+/**
+ * @brief Get SD card MMC slot config
+ *
+ * @param slot SD card slot
+ * @param config Structure which will be filled
+ */
+void bsp_sdcard_sdmmc_get_slot(const int slot, sdmmc_slot_config_t *config);
+
+/**
+ * @brief Get SD card SPI slot config
+ *
+ * @param spi_host SPI host ID
+ * @param config Structure which will be filled
+ */
+void bsp_sdcard_sdspi_get_slot(const spi_host_device_t spi_host, sdspi_device_config_t *config);
+
+/**
+ * @brief Mount microSD card to virtual file system (MMC mode)
+ *
+ * @param cfg SD card configuration
+ *
+ * @return
+ *      - ESP_OK on success
+ *      - ESP_ERR_INVALID_STATE if esp_vfs_fat_sdmmc_mount was already called
+ *      - ESP_ERR_NO_MEM if memory cannot be allocated
+ *      - ESP_FAIL if partition cannot be mounted
+ *      - other error codes from SDMMC or SPI drivers, SDMMC protocol, or FATFS drivers
+ */
+esp_err_t bsp_sdcard_sdmmc_mount(bsp_sdcard_cfg_t *cfg);
+
+/**
+ * @brief Mount microSD card to virtual file system (SPI mode)
+ *
+ * @param cfg SD card configuration
+ *
+ * @return
+ *      - ESP_OK on success
+ *      - ESP_ERR_INVALID_STATE if esp_vfs_fat_sdmmc_mount was already called
+ *      - ESP_ERR_NO_MEM if memory cannot be allocated
+ *      - ESP_FAIL if partition cannot be mounted
+ *      - other error codes from SDMMC or SPI drivers, SDMMC protocol, or FATFS drivers
+ */
+esp_err_t bsp_sdcard_sdspi_mount(bsp_sdcard_cfg_t *cfg);
 
 /** @} */ // end of storage
 
@@ -255,6 +494,79 @@ void bsp_display_rotate(lv_display_t *disp, lv_disp_rotation_t rotation);
 #endif // BSP_CONFIG_NO_GRAPHIC_LIB == 0
 
 /** @} */ // end of display
+
+/** @defgroup g99_others Others
+ *  @brief Other BSP API
+ *  @{
+ */
+
+/**************************************************************************************************
+ *
+ * BSP Features
+ *
+ * This module provides an interface to enable and disable various features on this board.
+ *
+ * The bsp_feature_enable function is used to enable or disable a specified feature.
+ *
+ * Parameters:
+ * - feature: The feature to enable or disable, of type bsp_feature_t enum.
+ * - enable: A boolean value, true to enable the feature, false to disable it.
+ *
+ * Return value:
+ * - esp_err_t: Error code indicating the result of the operation.
+ *
+ **************************************************************************************************/
+typedef enum {
+    BSP_FEATURE_SD
+} bsp_feature_t;
+
+/**
+ * @brief Enable selected feature
+ *
+ * @param feature  Feature for enablement
+ * @param enable   Enable/disable selected feature
+ * @return
+ *     - ESP_OK Success
+ *     - ESP_ERR_INVALID_ARG Parameter error
+ */
+esp_err_t bsp_feature_enable(bsp_feature_t feature, bool enable);
+
+/** @} */ // end of others
+
+/** \addtogroup g06_led
+ *  @{
+ */
+
+/**************************************************************************************************
+ *
+ * LEDs
+ *
+ **************************************************************************************************/
+
+/**
+ * @brief Initialize all LEDs
+ *
+ * @param[out] led_array      Output LED array
+ * @param[out] led_cnt        Number of LED handlers saved to led_array, can be NULL
+ * @param[in]  led_array_size Size of output LED array. Must be at least BSP_LED_NUM
+ * @return
+ *     - ESP_OK Success
+ *     - ESP_ERR_INVALID_ARG Parameter error
+ */
+esp_err_t bsp_led_indicator_create(led_indicator_handle_t led_array[], int *led_cnt, int led_array_size);
+
+/**
+ * @brief Turn LED on/off
+ *
+ * @param handle led handle
+ * @param on Switch LED on/off
+ * @return
+ *     - ESP_OK Success
+ *     - ESP_ERR_INVALID_ARG Parameter error
+ */
+esp_err_t bsp_led_set(led_indicator_handle_t handle, const bool on);
+
+/** @} */ // end of leds
 
 /** \addtogroup g07_usb
  *  @{

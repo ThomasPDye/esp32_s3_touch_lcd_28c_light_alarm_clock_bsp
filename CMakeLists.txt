@@ -2,7 +2,7 @@
 file(GLOB_RECURSE SRC src/*.c)
 
 if("${IDF_VERSION_MAJOR}.${IDF_VERSION_MINOR}" VERSION_GREATER_EQUAL "5.3")
-    set(REQ esp_driver_gpio esp_driver_i2c )
+    set(REQ esp_driver_gpio esp_driver_i2c spiffs fatfs vfs esp_driver_sdspi esp_driver_sdmmc )
     set(PRIV_REQ esp_lcd esp_driver_ledc )
 else()
     set(REQ driver fatfs)

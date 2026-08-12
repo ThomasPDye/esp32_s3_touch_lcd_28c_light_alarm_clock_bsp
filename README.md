@@ -23,22 +23,22 @@ Light Based ESP32-S3 alarm clock
 <div align="center">
 <!-- START_DEPENDENCIES -->
 
-|     Available    |       Capability       |Controller/Codec|                                                 Component                                                |  Version  |
-|------------------|------------------------|----------------|----------------------------------------------------------------------------------------------------------|-----------|
-|:heavy_check_mark:|     :pager: DISPLAY    |                | idf<br/>[espressif/esp_lcd_st7701](https://components.espressif.com/components/espressif/esp_lcd_st7701) |>=5.2<br/>*|
-|:heavy_check_mark:|:black_circle: LVGL_PORT|                |      [espressif/esp_lvgl_port](https://components.espressif.com/components/espressif/esp_lvgl_port)      |     ^2    |
-|:heavy_check_mark:|    :point_up: TOUCH    |                |[espressif/esp_lcd_touch_gt911](https://components.espressif.com/components/espressif/esp_lcd_touch_gt911)|     *     |
-|        :x:       | :radio_button: BUTTONS |                |                                                                                                          |           |
-|        :x:       |   :white_circle: KNOB  |                |                                                                                                          |           |
-|        :x:       |  :musical_note: AUDIO  |                |                                                                                                          |           |
-|        :x:       | :speaker: AUDIO_SPEAKER|                |                                                                                                          |           |
-|        :x:       | :microphone: AUDIO_MIC |                |                                                                                                          |           |
-|        :x:       |  :floppy_disk: SDCARD  |                |                                                                                                          |           |
-|        :x:       |       :bulb: LED       |                |                                                                                                          |           |
-|        :x:       |     :camera: CAMERA    |                |                                                                                                          |           |
-|        :x:       |      :battery: BAT     |                |                                                                                                          |           |
-|        :x:       |    :video_game: IMU    |                |                                                                                                          |           |
-|        :x:       | :black_circle: HUMITURE|                |                                                                                                          |           |
+|     Available    |       Capability       |Controller/Codec|                                                 Component                                                |   Version  |
+|------------------|------------------------|----------------|----------------------------------------------------------------------------------------------------------|------------|
+|:heavy_check_mark:|     :pager: DISPLAY    |                | idf<br/>[espressif/esp_lcd_st7701](https://components.espressif.com/components/espressif/esp_lcd_st7701) | >=5.2<br/>*|
+|:heavy_check_mark:|:black_circle: LVGL_PORT|                |      [espressif/esp_lvgl_port](https://components.espressif.com/components/espressif/esp_lvgl_port)      |     ^2     |
+|:heavy_check_mark:|    :point_up: TOUCH    |                |[espressif/esp_lcd_touch_gt911](https://components.espressif.com/components/espressif/esp_lcd_touch_gt911)|      *     |
+|        :x:       | :radio_button: BUTTONS |                |                                                                                                          |            |
+|        :x:       |   :white_circle: KNOB  |                |                                                                                                          |            |
+|        :x:       |  :musical_note: AUDIO  |                |                                                                                                          |            |
+|        :x:       | :speaker: AUDIO_SPEAKER|                |                                                                                                          |            |
+|        :x:       | :microphone: AUDIO_MIC |                |                                                                                                          |            |
+|:heavy_check_mark:|  :floppy_disk: SDCARD  |                |                                                    idf                                                   |    >=5.2   |
+|:heavy_check_mark:|       :bulb: LED       |                |            idf<br/>[led_indicator](https://components.espressif.com/components/led_indicator)            |>=5.2<br/>^2|
+|        :x:       |     :camera: CAMERA    |                |                                                                                                          |            |
+|        :x:       |      :battery: BAT     |                |                                                                                                          |            |
+|        :x:       |    :video_game: IMU    |                |                                                                                                          |            |
+|        :x:       | :black_circle: HUMITURE|                |                                                                                                          |            |
 
 <!-- END_DEPENDENCIES -->
 </div>

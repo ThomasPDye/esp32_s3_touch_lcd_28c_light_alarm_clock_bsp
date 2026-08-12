@@ -119,18 +119,10 @@ esp_err_t bsp_display_new_with_handles(const bsp_display_config_t *config, bsp_l
     ESP_RETURN_ON_ERROR(bsp_display_brightness_init(), TAG, "Brightness init failed");
 
     /* DISPLAY - SPI */
-
-    ESP_LOGD(TAG, "Initialize SPI bus");
-    const spi_bus_config_t buscfg = {
-        .sclk_io_num = BSP_LCD_PCLK,
-        .mosi_io_num = BSP_LCD_DATA0,
-        .miso_io_num = GPIO_NUM_NC,
-        .quadwp_io_num = GPIO_NUM_NC,
-        .quadhd_io_num = GPIO_NUM_NC,
-
+    const bsp_spi_cfg_t spi_cfg = {
         .max_transfer_sz = config->max_transfer_sz,
     };
-    ESP_RETURN_ON_ERROR(spi_bus_initialize(BSP_LCD_SPI_NUM, &buscfg, SPI_DMA_CH_AUTO), TAG, "SPI init failed");
+    ESP_RETURN_ON_ERROR(bsp_spi_init(&spi_cfg), TAG, "SPI init failed");
 
     ESP_LOGD(TAG, "Install panel IO");
     const esp_lcd_panel_io_spi_config_t io_config = {
@@ -180,7 +172,7 @@ void bsp_display_delete(void)
         esp_lcd_panel_io_del(disp_handles.io);
         disp_handles.io = NULL;
     }
-    spi_bus_free(BSP_LCD_SPI_NUM);
+    bsp_spi_deinit();
 
     bsp_display_brightness_deinit();
 }
